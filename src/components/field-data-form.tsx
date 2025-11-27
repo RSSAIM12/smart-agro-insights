@@ -2,7 +2,7 @@
 "use client";
 
 import type { FC } from 'react';
-import { useForm, type Control } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,6 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
         defaultValues: {
             surface: 10,
             cropType: "blé",
-            // Avoid new Date() here to prevent hydration errors
             sowingDate: undefined,
             soilType: "limoneux",
             irrigationAvailable: true,
@@ -57,26 +56,23 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
     });
 
     useEffect(() => {
-        // Set the date only on the client side after mount
         if (!form.getValues().sowingDate) {
-            form.reset({
-                ...form.getValues(),
-                sowingDate: new Date(),
-            });
+            form.setValue('sowingDate', new Date());
         }
     }, [form]);
 
     const handleFormSubmit = async (values: FormValues) => {
-        // Step 1: Generate technical data based on user input
-        const technicalData = await generateInitialFieldData(values);
+        const technicalData = await generateInitialFieldData({
+            ...values,
+            sowingDate: format(values.sowingDate, 'yyyy-MM-dd'),
+        });
 
-        // Step 2: Combine user input with generated data
         const fullFieldData: FieldData = {
             ...values,
             ...technicalData,
+            sowingDate: values.sowingDate,
         };
 
-        // Step 3: Pass the complete data to the parent for prediction
         await onSubmit(fullFieldData);
     };
     
@@ -138,7 +134,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Sélectionnez un type" />
-                                            </SelectTrigger>
+                                            </Trigger>
                                         </FormControl>
                                         <SelectContent>
                                             <SelectItem value="limoneux">Limoneux</SelectItem>
