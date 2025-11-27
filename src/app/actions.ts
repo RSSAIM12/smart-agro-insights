@@ -1,89 +1,122 @@
+
 "use server";
 
-import type { FieldData, PredictionData } from "@/lib/types";
+import type { FieldData, PredictionData, SuitabilityDecision } from "@/lib/types";
 
-// This is a mock prediction function.
-// In a real application, this would involve a call to a machine learning model.
+// This function simulates the logic from the provided Python machine learning models.
 export async function getPrediction(data: FieldData): Promise<PredictionData> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 1500));
 
-  let waterStress: 'Low' | 'Medium' | 'High' = 'Low';
-  let irrigation = 'Standard irrigation protocol is sufficient.';
-  let fertilization = 'Soil nutrients are balanced. No immediate action needed.';
-  let expectedYield = 8; // baseline yield in tons/hectare
+  // --- Model Inputs ---
+  const { 
+    temperature, 
+    soil_moisture, 
+    ndvi,
+    rainfall,
+    solar_radiation,
+    soilType,
+    cropType,
+    visualState
+  } = data;
 
-  // Adjust yield based on crop type
-  switch (data.cropType.toLowerCase()) {
-    case 'maïs':
-      expectedYield = 10;
-      break;
-    case 'blé':
-      expectedYield = 7;
-      break;
-    case 'pomme de terre':
-      expectedYield = 40;
-      break;
-    case 'tomate':
-      expectedYield = 50;
-      break;
-  }
+  // --- Model 0: Zone agricole (classification binaire) ---
+  const isAgricultural = ndvi > 0.12 && soil_moisture > 30;
 
-  // Logic for water stress and irrigation
-  if (data.rainfall < 10 && data.temperature > 30 && !data.irrigationAvailable) {
-    waterStress = 'High';
-    irrigation = 'Critical: Increase irrigation immediately by 40% to prevent crop damage. Consider alternative water sources.';
-    expectedYield *= 0.6;
-  } else if ((data.rainfall < 25 || data.temperature > 28) && !data.irrigationAvailable) {
-    waterStress = 'Medium';
-    irrigation = 'Recommendation: Increase irrigation schedule by 20% if possible.';
-    expectedYield *= 0.85;
-  } else if (data.irrigationAvailable) {
-    irrigation = 'Irrigation is available. Use as needed to supplement rainfall based on soil moisture monitoring.'
-    if (waterStress === 'High') expectedYield *= 0.8;
-    else if (waterStress === 'Medium') expectedYield *= 0.95;
-  }
+  // --- Model 3: Santé de la végétation (3 classes) ---
+  let vegHealth: number;
+  if (ndvi < 0.1) vegHealth = 0; // Poor
+  else if (ndvi < 0.3) vegHealth = 1; // Medium
+  else vegHealth = 2; // Good
 
-  // Logic for fertilization based on soil type and recent fertilization
-  if (data.soilType === 'sableux' && !data.recentFertilization) {
-    fertilization = 'High Priority: Sandy soil requires frequent fertilization. Apply nutrient-rich compost and a balanced NPK fertilizer.';
-    expectedYield *= 0.8;
-  } else if (data.soilQuality < 5 && !data.recentFertilization) {
-    fertilization = 'Recommendation: Apply a balanced NPK fertilizer to boost nutrients.';
-    expectedYield *= 0.9;
-  } else if (data.recentFertilization) {
-    fertilization = 'Recent fertilization detected. Monitor nutrient levels before applying more.'
-  }
+  // --- Model 2: Niveau de sécheresse (3 classes) ---
+  let droughtLevel: number;
+  if (soil_moisture > 35) droughtLevel = 0; // None
+  else if (soil_moisture > 20) droughtLevel = 1; // Medium
+  else droughtLevel = 2; // High
 
-  // Visual state impact
-  switch(data.visualState) {
-      case 'Mauvais':
-          expectedYield *= 0.6;
-          fertilization += ' Plants are in poor condition, investigate for pests or diseases immediately.';
-          break;
-      case 'Moyen':
-          expectedYield *= 0.85;
-          break;
-      case 'Bon':
-          expectedYield *= 1.05;
-          break;
-  }
+  // --- Model 4: Détection précoce d’anomalies (0/1) ---
+  const anomaly = temperature > 42 || soil_moisture < 15 || (rainfall < 1 && solar_radiation > 270);
   
-  // NDVI influence
-  if(data.ndvi < 0.5) {
-      fertilization += ' NDVI is low, consider a nitrogen boost.';
-      expectedYield *= 0.7;
-  } else if (data.ndvi > 0.8) {
-      expectedYield *= 1.1;
+  // --- Model 1: Rendement agricole (régression) ---
+  let yieldValue = (ndvi * 500 + soil_moisture * 10 + Math.random() * 40 - 20);
+  if (anomaly) yieldValue *= 0.5;
+  if (droughtLevel === 2) yieldValue *= 0.6;
+  if (vegHealth === 0) yieldValue *= 0.7;
+  yieldValue = Math.max(0, yieldValue);
+
+
+  // --- Smart Crop-Suitability Check ---
+  let suitability: SuitabilityDecision = 'Suitable';
+  const correctiveActions: string[] = [];
+
+  // Temperature suitability
+  if (temperature > 38 || temperature < 5) {
+    suitability = 'Not Suitable';
+    correctiveActions.push("Temperature is outside optimal range. Consider a different crop or planting time.");
+  }
+  // Soil compatibility
+  if (soilType === 'sableux' && cropType === 'maïs') {
+    suitability = 'Not Suitable';
+    correctiveActions.push("Sandy soil is not ideal for corn. Requires significant amendment.");
+  }
+  if (soilType === 'argileux' && cropType === 'pomme de terre') {
+     suitability = 'Not Suitable';
+     correctiveActions.push("Clay soil can hinder potato growth. Ensure proper drainage.");
+  }
+  // Historical performance check (mock)
+  if (data.location.toLowerCase().includes('casablanca') && cropType === 'blé') {
+     // Assume wheat has poor historical performance in this mock
   }
 
-  // Round yield
-  expectedYield = Math.round(expectedYield * 100) / 100;
+  if (visualState === 'Mauvais' || vegHealth === 0) {
+      suitability = 'Not Suitable';
+      correctiveActions.push("Current vegetation health is poor. Address existing issues before new planting.");
+  }
+
+  if (anomaly) {
+      suitability = 'Not Suitable';
+      correctiveActions.push("Anomaly detected (e.g., extreme heat, low moisture). Corrective action needed immediately.");
+  }
+
+
+  // --- Model 5: Recommandations automatiques ---
+  const recommendations: string[] = [];
+  if (suitability === 'Suitable') {
+      recommendations.push("Best planting window: Next 2 weeks.");
+      if (droughtLevel === 1) {
+          recommendations.push("Irrigation needs: Moderate. Monitor soil moisture closely.");
+      } else {
+          recommendations.push("Irrigation needs: Standard. Supplement rainfall as needed.");
+      }
+      recommendations.push("Fertilizer suggestion: Apply a balanced NPK fertilizer based on soil test results.");
+  } else {
+      recommendations.push("Corrective actions are required before proceeding.");
+  }
+
+  // --- Final Outputs ---
+  let yieldCategory: string;
+  if (yieldValue > 400) yieldCategory = "High";
+  else if (yieldValue > 200) yieldCategory = "Medium";
+  else yieldCategory = "Low";
+
+  const weatherRisks: string[] = [];
+  if (temperature > 35) weatherRisks.push("High temperature stress.");
+  if (rainfall < 5 && !data.irrigationAvailable) weatherRisks.push("Risk of drought conditions.");
+  if (data.windSpeed > 30) weatherRisks.push("Strong winds may damage crops.");
 
   return {
-    expectedYield,
-    waterStress,
-    fertilization,
-    irrigation,
+    suitability,
+    recommendations,
+    yieldCategory,
+    weatherRisks,
+    correctiveActions,
+    raw: {
+      isAgricultural,
+      yieldValue,
+      droughtLevel,
+      vegHealth,
+      anomaly
+    }
   };
 }

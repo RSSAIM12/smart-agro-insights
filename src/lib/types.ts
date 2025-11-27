@@ -14,14 +14,29 @@ export type FieldData = {
   rainfall: number;
   ndvi: number;
   soilQuality: number;
+  // New detailed metrics
+  soil_moisture: number; // Renamed for consistency with model
+  solar_radiation: number;
 };
 
+export type SuitabilityDecision = 'Suitable' | 'Not Suitable';
+
 export type PredictionData = {
-  expectedYield: number; // in tons/hectare
-  waterStress: 'Low' | 'Medium' | 'High';
-  fertilization: string; // e.g., 'Apply Nitrogen-rich fertilizer'
-  irrigation: string; // e.g., 'Increase watering frequency'
+  suitability: SuitabilityDecision;
+  recommendations: string[];
+  yieldCategory: string;
+  weatherRisks: string[];
+  correctiveActions: string[];
+  // Raw model outputs for potential detailed view
+  raw: {
+    isAgricultural: boolean;
+    yieldValue: number;
+    droughtLevel: number; // 0:None, 1:Medium, 2:High
+    vegHealth: number; // 0:Poor, 1:Medium, 2:Good
+    anomaly: boolean;
+  }
 };
+
 
 export type HistoricalDataPoint = {
   timestamp: string;

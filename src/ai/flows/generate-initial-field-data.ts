@@ -30,8 +30,10 @@ const GenerateInitialFieldDataOutputSchema = z.object({
   humidity: z.number().describe('The average humidity as a percentage.'),
   windSpeed: z.number().describe('The average wind speed in km/h.'),
   rainfall: z.number().describe('The average rainfall in mm.'),
-  ndvi: z.number().describe('The NDVI (Normalized Difference Vegetation Index).'),
+  ndvi: z.number().describe('The NDVI (Normalized Difference Vegetation Index) between 0 and 1.'),
   soilQuality: z.number().describe('The soil quality on a scale of 1 to 10.'),
+  soil_moisture: z.number().describe('The soil moisture percentage (e.g., 10-60%).'),
+  solar_radiation: z.number().describe('The solar radiation in W/m² (e.g., 150-300).'),
 });
 export type GenerateInitialFieldDataOutput = z.infer<
   typeof GenerateInitialFieldDataOutputSchema
@@ -53,8 +55,10 @@ const prompt = ai.definePrompt({
 - Humidity (%)
 - Wind Speed (km/h)
 - Rainfall (mm)
-- NDVI
+- NDVI (0 to 1)
 - Soil Quality (1-10)
+- Soil Moisture (%)
+- Solar Radiation (W/m²)
 
 Field Information:
 - Surface Area: {{{surface}}} hectares
@@ -78,6 +82,10 @@ const generateInitialFieldDataFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
+    // Ensure NDVI is within a realistic range
+    if(output?.ndvi) {
+      output.ndvi = Math.max(0, Math.min(1, output.ndvi));
+    }
     return output!;
   }
 );
