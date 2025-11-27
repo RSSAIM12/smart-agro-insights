@@ -7,6 +7,7 @@ export type FieldData = {
   recentFertilization: boolean;
   visualState: string;
   location: string;
+  // Technical data will be fetched automatically
   temperature: number;
   humidity: number;
   windSpeed: number;
