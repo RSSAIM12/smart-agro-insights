@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { FC } from 'react';
@@ -17,6 +18,7 @@ import { format } from "date-fns";
 import { Loader2, AreaChart, CalendarIcon, Wheat, MapPin, Sprout, TestTube2, Droplet, Spade } from 'lucide-react';
 import type { FieldData } from "@/lib/types";
 import { generateInitialFieldData } from '@/ai/flows/generate-initial-field-data';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   surface: z.coerce.number().min(0.1, "Taille du champ must be positive."),
@@ -44,7 +46,8 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
         defaultValues: {
             surface: 10,
             cropType: "blé",
-            sowingDate: new Date(),
+            // Avoid new Date() here to prevent hydration errors
+            sowingDate: undefined,
             soilType: "limoneux",
             irrigationAvailable: true,
             recentFertilization: false,
@@ -52,6 +55,16 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
             location: "Paris, France",
         },
     });
+
+    useEffect(() => {
+        // Set the date only on the client side after mount
+        if (!form.getValues().sowingDate) {
+            form.reset({
+                ...form.getValues(),
+                sowingDate: new Date(),
+            });
+        }
+    }, [form]);
 
     const handleFormSubmit = async (values: FormValues) => {
         // Step 1: Generate technical data based on user input
@@ -243,7 +256,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Sélectionnez un état" />
-                                            </SelectTrigger>
+                                            </Trigger>
                                         </FormControl>
                                         <SelectContent>
                                             <SelectItem value="Bon">Bon</SelectItem>
