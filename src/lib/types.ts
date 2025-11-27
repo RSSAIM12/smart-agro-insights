@@ -1,4 +1,12 @@
 export type FieldData = {
+  surface: number;
+  cropType: string;
+  sowingDate: Date;
+  soilType: string;
+  irrigationAvailable: boolean;
+  recentFertilization: boolean;
+  visualState: string;
+  location: string;
   temperature: number;
   humidity: number;
   windSpeed: number;

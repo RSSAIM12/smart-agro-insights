@@ -13,8 +13,13 @@ import {z} from 'genkit';
 
 const GenerateInitialFieldDataInputSchema = z.object({
   surface: z.number().describe('The surface area of the field in hectares.'),
-  cropType: z.string().describe('The type of crop being grown.'),
-  date: z.string().describe('The date for which to generate data (YYYY-MM-DD).'),
+  cropType: z.string().describe('The type of crop being grown (e.g., maïs, blé, tomate, pomme de terre).'),
+  sowingDate: z.string().describe('The sowing date (YYYY-MM-DD).'),
+  soilType: z.string().describe('The type of soil (e.g., limoneux, sableux, argileux).'),
+  irrigationAvailable: z.boolean().describe('Is irrigation available?'),
+  recentFertilization: z.boolean().describe('Has there been recent fertilization?'),
+  visualState: z.string().describe('The visual state of the plants (e.g., Bon, Moyen, Mauvais).'),
+  location: z.string().describe('The location of the plot (city and placement).'),
 });
 export type GenerateInitialFieldDataInput = z.infer<
   typeof GenerateInitialFieldDataInputSchema
@@ -54,7 +59,12 @@ const prompt = ai.definePrompt({
 Field Information:
 - Surface Area: {{{surface}}} hectares
 - Crop Type: {{{cropType}}}
-- Date: {{{date}}}
+- Sowing Date: {{{sowingDate}}}
+- Soil Type: {{{soilType}}}
+- Irrigation Available: {{{irrigationAvailable}}}
+- Recent Fertilization: {{{recentFertilization}}}
+- Visual State of Plants: {{{visualState}}}
+- Location: {{{location}}}
 
 Provide the data in JSON format. Do not add any extra explanation.
 `,
