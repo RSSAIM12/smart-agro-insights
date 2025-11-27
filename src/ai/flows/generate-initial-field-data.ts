@@ -12,11 +12,9 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateInitialFieldDataInputSchema = z.object({
-  fieldDescription: z
-    .string()
-    .describe(
-      'A description of the field, including location, crop type, and size.'
-    ),
+  surface: z.number().describe('The surface area of the field in hectares.'),
+  cropType: z.string().describe('The type of crop being grown.'),
+  date: z.string().describe('The date for which to generate data (YYYY-MM-DD).'),
 });
 export type GenerateInitialFieldDataInput = z.infer<
   typeof GenerateInitialFieldDataInputSchema
@@ -44,7 +42,7 @@ const prompt = ai.definePrompt({
   name: 'generateInitialFieldDataPrompt',
   input: {schema: GenerateInitialFieldDataInputSchema},
   output: {schema: GenerateInitialFieldDataOutputSchema},
-  prompt: `You are an agricultural expert. Based on the following description of a field, generate realistic sample data for the following metrics:
+  prompt: `You are an agricultural expert. Based on the following information about a field, generate realistic sample data for the metrics below.
 
 - Temperature (Celsius)
 - Humidity (%)
@@ -53,9 +51,12 @@ const prompt = ai.definePrompt({
 - NDVI
 - Soil Quality (1-10)
 
-Field Description: {{{fieldDescription}}}
+Field Information:
+- Surface Area: {{{surface}}} hectares
+- Crop Type: {{{cropType}}}
+- Date: {{{date}}}
 
-Provide the data in JSON format. Do not add extra explanation.
+Provide the data in JSON format. Do not add any extra explanation.
 `,
 });
 
