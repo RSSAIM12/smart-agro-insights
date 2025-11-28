@@ -1,10 +1,22 @@
 
 "use client";
 
-import type { FC } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { format } from "date-fns";
+import {
+    Loader2,
+    AreaChart,
+    CalendarIcon,
+    Wheat,
+    MapPin,
+    Sprout,
+    TestTube2,
+    Droplet,
+    Spade
+} from 'lucide-react';
+
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,32 +26,30 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
-import { Loader2, AreaChart, CalendarIcon, Wheat, MapPin, Sprout, TestTube2, Droplet, Spade } from 'lucide-react';
 import type { FieldData } from "@/lib/types";
 import { generateInitialFieldData } from '@/ai/flows/generate-initial-field-data';
 
 const formSchema = z.object({
-  surface: z.coerce.number().min(0.1, "Taille du champ must be positive."),
-  cropType: z.string().min(1, "Type de culture is required."),
-  sowingDate: z.date({
-    required_error: "A date is required.",
-  }),
-  soilType: z.string().min(1, "Type de sol is required."),
-  irrigationAvailable: z.boolean().default(false),
-  recentFertilization: z.boolean().default(false),
-  visualState: z.string().min(1, "État visuel is required."),
-  location: z.string().min(2, "Localisation is required."),
+    surface: z.coerce.number({ invalid_type_error: "Must be a number" }).min(0.1, "Taille du champ must be positive."),
+    cropType: z.string().min(1, "Type de culture is required."),
+    sowingDate: z.date({
+        required_error: "A date is required.",
+    }),
+    soilType: z.string().min(1, "Type de sol is required."),
+    irrigationAvailable: z.boolean().default(false),
+    recentFertilization: z.boolean().default(false),
+    visualState: z.string().min(1, "État visuel is required."),
+    location: z.string().min(2, "Localisation is required."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
 type FieldDataFormProps = {
-  onSubmit: (data: FieldData) => Promise<void>;
-  isLoading: boolean;
+    onSubmit: (data: FieldData) => Promise<void>;
+    isLoading: boolean;
 };
 
-export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) => {
+export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -62,6 +72,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
 
         const fullFieldData: FieldData = {
             ...values,
+            sowingDate: values.sowingDate,
             ...technicalData,
         };
         await onSubmit(fullFieldData);
@@ -90,7 +101,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                     </FormItem>
                                 )}
                             />
-                             <FormField
+                            <FormField
                                 control={form.control}
                                 name="cropType"
                                 render={({ field }) => (
@@ -115,7 +126,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                             />
                         </div>
 
-                         <FormField
+                        <FormField
                             control={form.control}
                             name="soilType"
                             render={({ field }) => (
@@ -125,7 +136,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Sélectionnez un type" />
-                                            </Trigger>
+                                            </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                             <SelectItem value="limoneux">Limoneux</SelectItem>
@@ -143,56 +154,56 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                             name="sowingDate"
                             render={({ field }) => (
                                 <FormItem className="flex flex-col">
-                                <FormLabel className="flex items-center gap-2 font-semibold"><CalendarIcon className="w-5 h-5 text-primary" /> Date de semis</FormLabel>
-                                <Popover>
-                                    <PopoverTrigger asChild>
-                                    <FormControl>
-                                        <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                            "w-full pl-3 text-left font-normal",
-                                            !field.value && "text-muted-foreground"
-                                        )}
-                                        disabled={isLoading}
-                                        >
-                                        {field.value ? (
-                                            format(field.value, "PPP")
-                                        ) : (
-                                            <span>Choisissez une date</span>
-                                        )}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                        </Button>
-                                    </FormControl>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                        mode="single"
-                                        selected={field.value}
-                                        onSelect={field.onChange}
-                                        disabled={(date) =>
-                                          date > new Date(new Date().setFullYear(new Date().getFullYear() + 5)) || date < new Date("2000-01-01")
-                                        }
-                                        initialFocus
-                                    />
-                                    </PopoverContent>
-                                </Popover>
-                                <FormMessage />
+                                    <FormLabel className="flex items-center gap-2 font-semibold"><CalendarIcon className="w-5 h-5 text-primary" /> Date de semis</FormLabel>
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <FormControl>
+                                                <Button
+                                                    variant={"outline"}
+                                                    className={cn(
+                                                        "w-full pl-3 text-left font-normal",
+                                                        !field.value && "text-muted-foreground"
+                                                    )}
+                                                    disabled={isLoading}
+                                                >
+                                                    {field.value ? (
+                                                        format(field.value, "PPP")
+                                                    ) : (
+                                                        <span>Choisissez une date</span>
+                                                    )}
+                                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                                </Button>
+                                            </FormControl>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0" align="start">
+                                            <Calendar
+                                                mode="single"
+                                                selected={field.value}
+                                                onSelect={field.onChange}
+                                                disabled={(date) =>
+                                                    date > new Date(new Date().setFullYear(new Date().getFullYear() + 5)) || date < new Date("2000-01-01")
+                                                }
+                                                initialFocus
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <FormMessage />
                                 </FormItem>
                             )}
                         />
-                         <FormField
-                                control={form.control}
-                                name="location"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel className="flex items-center gap-2 font-semibold"><MapPin className="w-5 h-5 text-primary" /> Localisation</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="e.g. Marrakech, Maroc" {...field} disabled={isLoading} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
+                        <FormField
+                            control={form.control}
+                            name="location"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="flex items-center gap-2 font-semibold"><MapPin className="w-5 h-5 text-primary" /> Localisation</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g. Marrakech, Maroc" {...field} disabled={isLoading} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
 
                         <div className="grid grid-cols-2 gap-x-4 gap-y-6">
                             <FormField
@@ -205,9 +216,9 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                         </div>
                                         <FormControl>
                                             <Switch
-                                            checked={field.value}
-                                            onCheckedChange={field.onChange}
-                                            disabled={isLoading}
+                                                checked={field.value}
+                                                onCheckedChange={field.onChange}
+                                                disabled={isLoading}
                                             />
                                         </FormControl>
                                     </FormItem>
@@ -223,16 +234,16 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                         </div>
                                         <FormControl>
                                             <Switch
-                                            checked={field.value}
-                                            onCheckedChange={field.onChange}
-                                            disabled={isLoading}
+                                                checked={field.value}
+                                                onCheckedChange={field.onChange}
+                                                disabled={isLoading}
                                             />
                                         </FormControl>
                                     </FormItem>
                                 )}
                             />
                         </div>
-                        
+
                         <FormField
                             control={form.control}
                             name="visualState"
@@ -243,7 +254,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Sélectionnez un état" />
-                                            </Trigger>
+                                            </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                             <SelectItem value="Bon">Bon</SelectItem>
@@ -255,7 +266,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
                                 </FormItem>
                             )}
                         />
-                        
+
                         <Button type="submit" className="w-full font-bold" disabled={isLoading}>
                             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                             {isLoading ? 'Analyse en cours...' : 'Obtenir la prédiction'}
@@ -266,3 +277,5 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
         </Card>
     );
 };
+
+    

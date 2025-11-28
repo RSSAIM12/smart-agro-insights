@@ -34,7 +34,10 @@ export type PredictionData = {
     droughtLevel: number; // 0:None, 1:Medium, 2:High
     vegHealth: number; // 0:Poor, 1:Medium, 2:Good
     anomaly: boolean;
-  }
+  },
+  // Added from other model outputs that were missing
+  expectedYield: number;
+  waterStress: 'High' | 'Medium' | 'Low';
 };
 
 

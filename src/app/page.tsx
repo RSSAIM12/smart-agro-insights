@@ -53,7 +53,7 @@ export default function DashboardPage() {
       temperature: data.temperature,
       humidity: data.humidity,
       rainfall: data.rainfall,
-      expectedYield: predictionResult.expectedYield,
+      expectedYield: predictionResult.raw.yieldValue,
     };
     setHistoricalData(prev => [...prev, newHistoricalPoint]);
     setIsPredicting(false);
