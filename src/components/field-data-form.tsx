@@ -28,19 +28,22 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import type { FieldData } from "@/lib/types";
 import { generateInitialFieldData } from '@/ai/flows/generate-initial-field-data';
+import { useLanguage } from "@/context/language-context";
+
 
 const formSchema = z.object({
-    surface: z.coerce.number({ invalid_type_error: "Must be a number" }).min(0.1, "Taille du champ must be positive."),
-    cropType: z.string().min(1, "Type de culture is required."),
+    surface: z.coerce.number({ invalid_type_error: "Must be a number" }).min(0.1, "Surface must be positive."),
+    cropType: z.string().min(1, "Crop type is required."),
     sowingDate: z.date({
         required_error: "A date is required.",
     }),
-    soilType: z.string().min(1, "Type de sol is required."),
+    soilType: z.string().min(1, "Soil type is required."),
     irrigationAvailable: z.boolean().default(false),
     recentFertilization: z.boolean().default(false),
-    visualState: z.string().min(1, "État visuel is required."),
-    location: z.string().min(2, "Localisation is required."),
+    visualState: z.string().min(1, "Visual state is required."),
+    location: z.string().min(2, "Location is required."),
 });
+
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -50,6 +53,7 @@ type FieldDataFormProps = {
 };
 
 export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
+    const { t } = useLanguage();
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -81,8 +85,8 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
     return (
         <Card className="shadow-lg animate-in fade-in duration-500">
             <CardHeader>
-                <CardTitle>Données du Champ</CardTitle>
-                <CardDescription>Entrez les informations de base sur votre champ. Les données techniques seront récupérées automatiquement.</CardDescription>
+                <CardTitle>{t('formTitle')}</CardTitle>
+                <CardDescription>{t('formDescription')}</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -93,9 +97,9 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                                 name="surface"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="flex items-center gap-2 font-semibold"><AreaChart className="w-5 h-5 text-primary" /> Taille du champ (ha)</FormLabel>
+                                        <FormLabel className="flex items-center gap-2 font-semibold"><AreaChart className="w-5 h-5 text-primary" /> {t('fieldSizeLabel')}</FormLabel>
                                         <FormControl>
-                                            <Input type="number" placeholder="e.g. 15.5" {...field} disabled={isLoading} />
+                                            <Input type="number" placeholder={t('fieldSizePlaceholder')} {...field} disabled={isLoading} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
@@ -106,18 +110,18 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                                 name="cropType"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="flex items-center gap-2 font-semibold"><Wheat className="w-5 h-5 text-primary" /> Type de culture</FormLabel>
+                                        <FormLabel className="flex items-center gap-2 font-semibold"><Wheat className="w-5 h-5 text-primary" /> {t('cropTypeLabel')}</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Sélectionnez un type" />
+                                                    <SelectValue placeholder={t('selectPlaceholder')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                <SelectItem value="maïs">Maïs</SelectItem>
-                                                <SelectItem value="blé">Blé</SelectItem>
-                                                <SelectItem value="tomate">Tomate</SelectItem>
-                                                <SelectItem value="pomme de terre">Pomme de terre</SelectItem>
+                                                <SelectItem value="maïs">{t('cropTypeMaize')}</SelectItem>
+                                                <SelectItem value="blé">{t('cropTypeWheat')}</SelectItem>
+                                                <SelectItem value="tomate">{t('cropTypeTomato')}</SelectItem>
+                                                <SelectItem value="pomme de terre">{t('cropTypePotato')}</SelectItem>
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -131,17 +135,17 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                             name="soilType"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="flex items-center gap-2 font-semibold"><Spade className="w-5 h-5 text-primary" /> Type de sol</FormLabel>
+                                    <FormLabel className="flex items-center gap-2 font-semibold"><Spade className="w-5 h-5 text-primary" /> {t('soilTypeLabel')}</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Sélectionnez un type" />
+                                                <SelectValue placeholder={t('selectPlaceholder')} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            <SelectItem value="limoneux">Limoneux</SelectItem>
-                                            <SelectItem value="sableux">Sableux</SelectItem>
-                                            <SelectItem value="argileux">Argileux</SelectItem>
+                                            <SelectItem value="limoneux">{t('soilTypeLoamy')}</SelectItem>
+                                            <SelectItem value="sableux">{t('soilTypeSandy')}</SelectItem>
+                                            <SelectItem value="argileux">{t('soilTypeClay')}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
@@ -154,7 +158,7 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                             name="sowingDate"
                             render={({ field }) => (
                                 <FormItem className="flex flex-col">
-                                    <FormLabel className="flex items-center gap-2 font-semibold"><CalendarIcon className="w-5 h-5 text-primary" /> Date de semis</FormLabel>
+                                    <FormLabel className="flex items-center gap-2 font-semibold"><CalendarIcon className="w-5 h-5 text-primary" /> {t('sowingDateLabel')}</FormLabel>
                                     <Popover>
                                         <PopoverTrigger asChild>
                                             <FormControl>
@@ -169,9 +173,9 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                                                     {field.value ? (
                                                         format(field.value, "PPP")
                                                     ) : (
-                                                        <span>Choisissez une date</span>
+                                                        <span>{t('datePlaceholder')}</span>
                                                     )}
-                                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                                    <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                                                 </Button>
                                             </FormControl>
                                         </PopoverTrigger>
@@ -196,9 +200,9 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                             name="location"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="flex items-center gap-2 font-semibold"><MapPin className="w-5 h-5 text-primary" /> Localisation</FormLabel>
+                                    <FormLabel className="flex items-center gap-2 font-semibold"><MapPin className="w-5 h-5 text-primary" /> {t('locationLabel')}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="e.g. Marrakech, Maroc" {...field} disabled={isLoading} />
+                                        <Input placeholder={t('locationPlaceholder')} {...field} disabled={isLoading} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -212,7 +216,7 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                                 render={({ field }) => (
                                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                                         <div className="space-y-0.5">
-                                            <FormLabel className="flex items-center gap-2"><Droplet className="w-5 h-5 text-primary" /> Irrigation</FormLabel>
+                                            <FormLabel className="flex items-center gap-2"><Droplet className="w-5 h-5 text-primary" /> {t('irrigationLabel')}</FormLabel>
                                         </div>
                                         <FormControl>
                                             <Switch
@@ -230,7 +234,7 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                                 render={({ field }) => (
                                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                                         <div className="space-y-0.5">
-                                            <FormLabel className="flex items-center gap-2"><TestTube2 className="w-5 h-5 text-primary" /> Fertilisation</FormLabel>
+                                            <FormLabel className="flex items-center gap-2"><TestTube2 className="w-5 h-5 text-primary" /> {t('fertilizationLabel')}</FormLabel>
                                         </div>
                                         <FormControl>
                                             <Switch
@@ -249,17 +253,17 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
                             name="visualState"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel className="flex items-center gap-2 font-semibold"><Sprout className="w-5 h-5 text-primary" /> État visuel des plantes</FormLabel>
+                                    <FormLabel className="flex items-center gap-2 font-semibold"><Sprout className="w-5 h-5 text-primary" /> {t('visualStateLabel')}</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Sélectionnez un état" />
+                                                <SelectValue placeholder={t('selectPlaceholder')} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
-                                            <SelectItem value="Bon">Bon</SelectItem>
-                                            <SelectItem value="Moyen">Moyen</SelectItem>
-                                            <SelectItem value="Mauvais">Mauvais</SelectItem>
+                                            <SelectItem value="Bon">{t('visualStateGood')}</SelectItem>
+                                            <SelectItem value="Moyen">{t('visualStateAverage')}</SelectItem>
+                                            <SelectItem value="Mauvais">{t('visualStateBad')}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
@@ -269,7 +273,7 @@ export function FieldDataForm({ onSubmit, isLoading }: FieldDataFormProps) {
 
                         <Button type="submit" className="w-full font-bold" disabled={isLoading}>
                             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                            {isLoading ? 'Analyse en cours...' : 'Obtenir la prédiction'}
+                            {isLoading ? t('loadingButton') : t('submitButton')}
                         </Button>
                     </form>
                 </Form>

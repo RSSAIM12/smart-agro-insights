@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -10,6 +11,7 @@ import { HistoricalChart } from '@/components/historical-chart';
 import { Alerts } from '@/components/alerts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { LanguageProvider } from '@/context/language-context';
 
 const initialHistoricalData: HistoricalDataPoint[] = [
   { timestamp: "2024-07-10T12:00:00Z", temperature: 22, humidity: 65, rainfall: 15, expectedYield: 7.5 },
@@ -28,7 +30,7 @@ const DashboardSkeleton = () => (
 );
 
 
-export default function DashboardPage() {
+function Dashboard() {
   const [prediction, setPrediction] = useState<PredictionData | null>(null);
   const [historicalData, setHistoricalData] = useState<HistoricalDataPoint[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -80,4 +82,13 @@ export default function DashboardPage() {
       </main>
     </div>
   );
+}
+
+
+export default function DashboardPage() {
+  return (
+    <LanguageProvider>
+      <Dashboard />
+    </LanguageProvider>
+  )
 }
