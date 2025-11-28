@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
@@ -18,7 +18,6 @@ import { format } from "date-fns";
 import { Loader2, AreaChart, CalendarIcon, Wheat, MapPin, Sprout, TestTube2, Droplet, Spade } from 'lucide-react';
 import type { FieldData } from "@/lib/types";
 import { generateInitialFieldData } from '@/ai/flows/generate-initial-field-data';
-import { useEffect } from 'react';
 
 const formSchema = z.object({
   surface: z.coerce.number().min(0.1, "Taille du champ must be positive."),
@@ -55,11 +54,6 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
         },
     });
 
-    // This useEffect is to avoid hydration errors with the date.
-    useEffect(() => {
-        form.setValue('sowingDate', new Date());
-    }, [form]);
-    
     const handleFormSubmit = async (values: FormValues) => {
         const technicalData = await generateInitialFieldData({
             ...values,
@@ -69,9 +63,7 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
         const fullFieldData: FieldData = {
             ...values,
             ...technicalData,
-            sowingDate: values.sowingDate,
         };
-
         await onSubmit(fullFieldData);
     };
 
