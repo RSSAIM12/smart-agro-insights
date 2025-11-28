@@ -18,7 +18,7 @@ import { format } from "date-fns";
 import { Loader2, AreaChart, CalendarIcon, Wheat, MapPin, Sprout, TestTube2, Droplet, Spade } from 'lucide-react';
 import type { FieldData } from "@/lib/types";
 import { generateInitialFieldData } from '@/ai/flows/generate-initial-field-data';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const formSchema = z.object({
   surface: z.coerce.number().min(0.1, "Taille du champ must be positive."),
@@ -41,12 +41,14 @@ type FieldDataFormProps = {
 };
 
 export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) => {
+    const [initialDate] = useState(new Date());
+
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             surface: 10,
             cropType: "blé",
-            sowingDate: undefined,
+            sowingDate: initialDate,
             soilType: "limoneux",
             irrigationAvailable: true,
             recentFertilization: false,
@@ -56,10 +58,8 @@ export const FieldDataForm: FC<FieldDataFormProps> = ({ onSubmit, isLoading }) =
     });
 
     useEffect(() => {
-        if (!form.getValues().sowingDate) {
-            form.setValue('sowingDate', new Date());
-        }
-    }, [form]);
+        form.setValue('sowingDate', initialDate);
+    }, [initialDate, form]);
 
     const handleFormSubmit = async (values: FormValues) => {
         const technicalData = await generateInitialFieldData({
