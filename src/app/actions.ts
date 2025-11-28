@@ -83,13 +83,22 @@ export async function getPrediction(data: FieldData): Promise<PredictionData> {
   // --- Model 5: Recommandations automatiques ---
   const recommendations: string[] = [];
   if (suitability === 'Suitable') {
-      recommendations.push("Best planting window: Next 2 weeks.");
-      if (droughtLevel === 1) {
-          recommendations.push("Irrigation needs: Moderate. Monitor soil moisture closely.");
-      } else {
-          recommendations.push("Irrigation needs: Standard. Supplement rainfall as needed.");
+      if (anomaly) {
+          recommendations.push("Urgent irrigation required due to anomaly.");
+      } else if (droughtLevel === 2) {
+          recommendations.push("High drought level detected. Irrigation is necessary.");
+      } else if (droughtLevel === 1) {
+          recommendations.push("Medium drought detected. Monitor soil and consider irrigation.");
       }
-      recommendations.push("Fertilizer suggestion: Apply a balanced NPK fertilizer based on soil test results.");
+      
+      if (vegHealth === 0) {
+          recommendations.push("Vegetation health is poor. Fertilization is recommended.");
+      }
+      
+      if (recommendations.length === 0) {
+           recommendations.push("Conditions are optimal. Proceed with standard procedures.");
+      }
+
   } else {
       recommendations.push("Corrective actions are required before proceeding.");
   }
@@ -99,6 +108,11 @@ export async function getPrediction(data: FieldData): Promise<PredictionData> {
   if (yieldValue > 400) yieldCategory = "High";
   else if (yieldValue > 200) yieldCategory = "Medium";
   else yieldCategory = "Low";
+
+  let waterStress: 'High' | 'Medium' | 'Low' = 'Low';
+  if(droughtLevel === 2) waterStress = 'High';
+  if(droughtLevel === 1) waterStress = 'Medium';
+
 
   const weatherRisks: string[] = [];
   if (temperature > 35) weatherRisks.push("High temperature stress.");
@@ -111,6 +125,8 @@ export async function getPrediction(data: FieldData): Promise<PredictionData> {
     yieldCategory,
     weatherRisks,
     correctiveActions,
+    waterStress: waterStress,
+    expectedYield: yieldValue,
     raw: {
       isAgricultural,
       yieldValue,
